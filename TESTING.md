@@ -13,3 +13,6 @@ Host-authoritative results and self-reported rolls are not cheat-proof. No crypt
 
 ## RC2
 Executed smoke (23 assertions), network (9 assertions), and invitation tests (9 assertions) using texlua (Lua 5.3 family). Invitation tests mock acknowledgement, timeout, explicit consent, late acknowledgement, cooldown and cancellation. Popup rendering and actual whisper delivery remain untested in WoW.
+
+## RC3
+Locally executed syntax checks for Core.lua, UI.lua and all three test scripts using texluac; all passed. Executed smoke (23 assertions), network (9 assertions) and extended invitation tests using texlua; all passed. Added checks for the exact CurseForge URL, removal of future-availability wording, free play and maximum stake, and a 255-byte message limit. No live WoW testing or public listing verification performed. Communication prefix unchanged from RC2.

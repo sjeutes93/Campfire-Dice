@@ -1,5 +1,6 @@
 local _, A = ...
 A.prefix = 'CampfireDice3'
+A.curseForgeURL = 'https://www.curseforge.com/wow/addons/campfiredice'
 A.maxPlayers = 10
 A.inviteChecks = {}
 A.whisperCooldown = {}
@@ -41,7 +42,8 @@ function A.confirmWhisper(target,id)
  if not host() or g.phase~='lobby' or g.id~=id or not g.invited[target] or g.invited[target]<=now then return end
  if A.whisperOffers[target]~=id or (A.whisperCooldown[target] or 0)>now then return end
  A.whisperOffers[target]=nil
- local msg='Hey! Lust auf eine Runde Würfeln am Lagerfeuer? Campfire Dice lädt dich ein! Einsatz: '..A.money(g.stake)..'. Hol dir das kostenlose Addon Campfire Dice auf CurseForge, sobald es dort verfügbar ist!'
+ local stake=g.stake==0 and 'Kostenlos' or A.money(g.stake)
+ local msg='Hey! Lust auf Campfire Dice am Lagerfeuer? Einsatz: '..stake..'. Das kostenlose Addon findest du auf CurseForge: '..A.curseForgeURL..' - Installieren und mitwürfeln!'
  local fn=(C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
  if not fn then return A.say('Flüstern wird vom Client nicht unterstützt.') end
  local ok=pcall(fn,msg,'WHISPER',nil,target)
