@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Campfire Dice
+## Notes: A social dice game for campfire breaks
+## Version: 2.0.0-rc.2
+## SavedVariables: CampfireDiceDB
+Core.lua
+UI.lua
