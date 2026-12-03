@@ -75,7 +75,7 @@ function A.pick(n)
 end
 function A.roll()
  local g=A.game; if not g or g.phase~='roll' or g.rolled then return end
- g.rolled=true; g.sent=false; RandomRoll(1,100); A.refresh()
+ g.rolled=true; g.sent=false; g.localRoll=nil; RandomRoll(1,100); A.refresh()
 end
 local function finish(g)
  local best=101; local winners={}
@@ -94,7 +94,7 @@ local function finish(g)
 end
 function A.tieRoll()
  local g=A.game; if not g or g.phase~='tie' or not g.tied[me()] or g.rolled then return end
- g.rolled=true; g.sent=false; RandomRoll(1,100); A.refresh()
+ g.rolled=true; g.sent=false; g.localRoll=nil; RandomRoll(1,100); A.refresh()
 end
 function A.cancel()
  local g=A.game; if not g then A.pending=nil; A.refresh(); return end
@@ -149,6 +149,7 @@ f:SetScript('OnEvent',function(_,event,...)
   local pattern,order=rollPattern(RANDOM_ROLL_RESULT); local captures={string.match((...),pattern)}; local v={}; for i,k in ipairs(order) do v[k]=captures[i] end
   if v[1]~=UnitName('player') and v[1]~=me() then return end
   local r=tonumber(v[2]); if not valid(r) or tonumber(v[3])~=1 or tonumber(v[4])~=100 then return end
+  g.localRoll=r; A.refresh()
   if g.phase=='roll' and not g.sent then g.sent=true; send(g.host,'RESULT|'..g.id..'|'..g.choice..'|'..r)
   elseif g.phase=='tie' and not g.sent then g.sent=true; send(g.host,'TR|'..g.id..'|'..r) end
  end

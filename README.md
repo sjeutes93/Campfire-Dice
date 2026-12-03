@@ -1,6 +1,6 @@
 # Campfire Dice
 
-Social dice game for WoW Forever (Interface 16001). German prototype UI, version 2.0.0-rc.3.
+Social dice game for WoW Forever (Interface 16001). German prototype UI, version 2.0.0-rc.5.
 
 ## Installation
 Copy the CampfireDice folder into Interface/AddOns, enable the addon, then enter `/cdice`. Every participant needs the addon. Select a nearby player and click Ziel einladen. Enter gold and silver separately (0–99 silver). Start with 2–10 players. Choose a number 1–100, then roll. Closest absolute difference wins; ties use highest roll in repeated tie rounds.
@@ -35,3 +35,9 @@ Target a nearby player and click Ziel einladen. Compatible clients acknowledge a
 ## 2.0.0-rc.3 – CurseForge Integration
 
 Project: https://www.curseforge.com/wow/addons/campfiredice (ID 1849718). Updated confirmed fallback whisper with the direct link and stake or free-play label. The RC2 communication protocol is unchanged.
+
+## RC4
+Redesigned German UI with logo, roster tiles, pot, free-play shortcut and winner display. Protocol unchanged. Live UI testing pending.
+
+## 2.0.0-rc.5 — The Dice Experience
+Four-stage navigation, modern warm panels, free-play defaults, contextual actions, host-first roster, winner highlight and leave confirmation. Core protocol unchanged. Client UI validation pending.

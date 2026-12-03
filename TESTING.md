@@ -16,3 +16,6 @@ Executed smoke (23 assertions), network (9 assertions), and invitation tests (9 
 
 ## RC3
 Locally executed syntax checks for Core.lua, UI.lua and all three test scripts using texluac; all passed. Executed smoke (23 assertions), network (9 assertions) and extended invitation tests using texlua; all passed. Added checks for the exact CurseForge URL, removal of future-availability wording, free play and maximum stake, and a 255-byte message limit. No live WoW testing or public listing verification performed. Communication prefix unchanged from RC2.
+
+## RC4
+Syntax checks and all three existing test scripts passed using texluac/texlua. New UI has not been rendered in WoW; no live tests.
