@@ -1,8 +1,9 @@
 ## Interface: 16001
 ## Title: Campfire Dice
 ## Notes: A social dice game for campfire breaks
-## Version: 2.0.0-rc.5
+## Version: 2.0.0-rc.16
 ## X-Curse-Project-ID: 1849718
 ## SavedVariables: CampfireDiceDB
+Locale.lua
 Core.lua
 UI.lua
