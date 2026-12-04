@@ -1,0 +1,16 @@
+name: Lua checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        lua: ['5.1', '5.4']
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua${{ matrix.lua }}
+      - run: for f in Locale.lua Core.lua UI.lua Tests/*.lua; do luac${{ matrix.lua }} -p "$f" || exit 1; done
+      - run: |
+          for test in Tests/*.lua; do
+            lua${{ matrix.lua }} "$test" || exit 1
+          done
