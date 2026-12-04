@@ -1,6 +1,8 @@
 # Campfire Dice
 
-Campfire Dice is a multiplayer dice addon for WoW Forever (Interface 16001). Play a free round or agree on a stake in gold and silver. The interface is available in English and German.
+**Waiting for buffs at the campfire? Invite the players around you, put a little gold or silver on the line, and see who leaves with a heavier coin pouch.**
+
+Campfire Dice is a multiplayer dice addon for **2–10 players in WoW Forever** (Interface 16001). Start a round while the group is getting ready, play for a few silver between runs, or try a free round to see who has the best luck at the fire. The interface is available in English and German.
 
 **Current version:** 2.0.0-rc.16 · [CurseForge project](https://www.curseforge.com/wow/addons/campfiredice)
 
@@ -13,8 +15,12 @@ Campfire Dice is a multiplayer dice addon for WoW Forever (Interface 16001). Pla
 
 1. Create a lobby for 2–10 players. Set gold and silver separately, or enter zero in both fields for free play.
 2. Target a nearby player and click **Invite target**. The round starts when everyone in the lobby is ready and outstanding invites have been accepted, declined, withdrawn or have expired.
-3. Pick a number from 1 to 100 and roll. The closest roll wins. Tied players roll again, with the highest tie-break roll winning.
+3. Secretly pick a number from **1 to 100**, then roll. The player whose roll lands closest to their own pick wins. Tied players roll again, with the highest tie-break roll winning.
 4. Check the result for your payout or amount due. Players settle stakes manually through in-game trade. The host can start a rematch with the same stake.
+
+### What does “closest” mean?
+
+You pick **42** and roll **45**, so your roll is three away. Your friend picks **80** and rolls **76**, four away. **You win the round**, and the host can start a rematch with the same stake.
 
 ## Share the addon
 
