@@ -1,33 +1,36 @@
 # Campfire Dice
 
-Social dice game for WoW Forever (Interface 16001). German and English UI, version 2.0.0-rc.16.
+Campfire Dice is a multiplayer dice addon for WoW Forever (Interface 16001). Play a free round or agree on a stake in gold and silver. The interface is available in English and German.
 
-## Installation
-Copy the CampfireDice folder into Interface/AddOns, enable the addon, then enter `/camproll` or click the Campfire Dice icon on the minimap. `/cdice` also works. Every participant needs the addon. Select a nearby player and click Ziel einladen. Enter gold and silver separately (0–99 silver). When 2–10 players are in the lobby and everyone is ready, the round starts once all open invites are answered or expire. Choose a number 1–100, then roll. Closest absolute difference wins; ties use highest roll in repeated tie rounds.
+**Current version:** 2.0.0-rc.16 · [CurseForge project](https://www.curseforge.com/wow/addons/campfiredice)
 
-## Limitations
-RC13 has passed simulated multiplayer and UI checks. Live WoW Forever verification is pending. The host trusts participant addon messages; modified clients can cheat. Choices are hidden in the UI until submitted, not cryptographically committed. Rolls are parsed from local system messages; localized format and addon whispers must be tested on Forever. No automatic discovery, escrow, gold transfers, or enforcement. The displayed pot includes the winner's own stake; other players owe their own stake to the winner if no escrow was used. Only use virtual currency where server rules permit; never use real money. Missing responses time out and end the round without a payout. The minimap icon and local roll animation require live verification.
+## Install and open
 
-## GitHub
-Create an empty repository named CampfireDice, then run:
+1. Extract the `CampfireDice` folder into `Interface/AddOns` and enable the addon on the character selection screen. Every player needs the addon.
+2. In game, type **`/camproll`** or click the **Campfire Dice icon on the minimap** to open or close the window. The previous command, `/cdice`, still works.
 
-```sh
-git init
-git add .
-git commit -m "Initial Campfire Dice prototype"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/CampfireDice.git
-git push -u origin main
-```
+## Play a round
 
-GPL-3.0-only. See LICENSE.
+1. Create a lobby for 2–10 players. Set gold and silver separately, or enter zero in both fields for free play.
+2. Target a nearby player and click **Invite target**. The round starts when everyone in the lobby is ready and outstanding invites have been accepted, declined, withdrawn or have expired.
+3. Pick a number from 1 to 100 and roll. The closest roll wins. Tied players roll again, with the highest tie-break roll winning.
+4. Check the result for your payout or amount due. Players settle stakes manually through in-game trade. The host can start a rematch with the same stake.
+
+## Share the addon
+
+Open **Share addon** to copy the CurseForge link or whisper it to your selected player after confirming. If a game invitation gets no addon response, you can send the download link and the round's stake in a confirmed whisper. Invite the player again after they install the addon. Both whisper paths use a five-minute cooldown per recipient.
+
+## Compatibility and testing
+
+RC16 can play with RC13, RC14 and RC15. See [TESTING.md](TESTING.md) for the automated checks and live WoW Forever test checklist. Round results are reported by participants and coordinated by the host. Use free play if you want to test without a stake.
+
+GPL-3.0-only. See [LICENSE](LICENSE).
+
+## Version history
 
 ## 2.0.0-rc.1
 
 Pre-release: free play (0 G / 0 S), invitation expiry, session watchdog, duplicate-result safeguards, roster message size checks and mocked smoke tests. See TESTING.md for release blockers. The pot is theoretical, not verified funds. No automatic transfers. Protocol prefix changed; all participants must update.
-
-## Release candidate status
-See TESTING.md for executed tests and known limitations. Use free play for initial testing. This version uses a new communication prefix and is incompatible with earlier versions.
 
 ## Invitations (RC2)
 Target a nearby player and click Ziel einladen. Compatible clients acknowledge and open the invitation window. After five seconds without acknowledgement, the host may explicitly confirm a normal whisper mentioning CurseForge. RC3 includes the CurseForge project URL. Public availability depends on CurseForge approval. Five-minute per-target cooldown within the current login session. All participants must update.
