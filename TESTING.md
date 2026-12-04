@@ -63,3 +63,11 @@ The invitation suite verifies targeted recommendations without an open lobby, re
 ## RC17
 
 The network test covers opt-in discovery, rejection of unsolicited responses, expiry, an invite range recheck and the existing lobby join flow. Verify supported unit tokens and whisper delivery in a live WoW Forever session with two RC17 clients before relying on nearby discovery.
+
+## RC18
+
+The network tests also cover opt-out invalidation, re-entry into range, short remaining availability and compatibility with RC17 discovery replies. Live client verification still requires two players on WoW Forever.
+
+## RC19
+
+Verify the trade button with two clients in WoW Forever. Test a winner in range, out of range, and with an unrelated player targeted. Confirm the trade opens with the correct winner and that the player enters and confirms the stake manually.

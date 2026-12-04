@@ -147,3 +147,53 @@ h.cancel(); flush()
 clock=clock+301
 check(not g.isAvailable() and #h.nearbyResults()==0)
 print('PASS opt-in nearby search, expiry, range recheck and invitation')
+
+g.toggleAvailable()
+h.scanNearby(); flush()
+check(#h.nearbyResults()==1 and g.availableSeconds()==300)
+henv.CheckInteractDistance=function() return false end
+check(#h.nearbyResults()==0)
+henv.CheckInteractDistance=function() return true end
+check(#h.nearbyResults()==1)
+g.toggleAvailable(); flush()
+check(not g.isAvailable() and #h.nearbyResults()==0)
+g.toggleAvailable()
+clock=clock+297
+h.scanNearby(); flush()
+check(#h.nearbyResults()==1 and g.availableSeconds()==3)
+clock=clock+3
+check(#h.nearbyResults()==0)
+clock=clock+5
+h.scanNearby()
+probe=queue[1][3]
+h.receive('Guest-Realm',probe:gsub('FIND','AVAILABLE'))
+flush()
+check(#h.nearbyResults()==1)
+print('PASS discovery availability countdown, revocation and RC17 response compatibility')
+
+-- Trade is only requested for the winner of a completed paid round.
+local calls={}
+genv.UnitIsPlayer=function(unit) return unit=='target' or unit=='party1' end
+genv.UnitFullName=function(unit)
+ if unit=='player' then return 'Guest','Realm' end
+ if unit=='target' then return 'Host','OtherRealm' end
+ if unit=='party1' then return 'Host','Realm' end
+end
+genv.UnitGUID=function(unit) return unit=='party1' and 'Player-1-00000001' or 'Wrong' end
+genv.InitiateTrade=function(id) calls[#calls+1]=id end
+genv.CheckInteractDistance=function(unit,dist) return unit=='party1' and dist==2 end
+g.game={phase='done',stake=275,winner='Host-Realm',players={['Host-Realm']={},['Guest-Realm']={}}}
+g.tradeWinner()
+check(#calls==1 and calls[1]=='Player-1-00000001')
+genv.InitiateTrade=function(unit) assert(unit=='party1'); calls[#calls+1]=unit end
+g.tradeWinner()
+check(#calls==2 and calls[2]=='party1')
+genv.CheckInteractDistance=function() return false end
+g.tradeWinner()
+check(#calls==2 and g.notice=='Nimm den Gewinner in Handelsreichweite ins Ziel.')
+genv.CheckInteractDistance=function() return true end
+g.game.stake=0; g.tradeWinner()
+g.game.stake=275; g.game.winner='Guest-Realm'; g.tradeWinner()
+g.game.winner='Host-Realm'; g.game.phase='roll'; g.tradeWinner()
+check(#calls==2)
+print('PASS winner trade identity, range, API fallback and round guards')

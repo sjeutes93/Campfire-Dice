@@ -74,6 +74,7 @@ local function updateLobby(g)
  broadcast(g,lobbyMessage(g))
  tryStart(g)
 end
+local clearAvailability
 function A.create(gold,silver)
  if A.game then return A.say(L('Eine Runde läuft bereits.')) end
  gold,silver=tonumber(gold),tonumber(silver)
@@ -81,6 +82,7 @@ function A.create(gold,silver)
  local stake=gold*100+silver
  -- Zero stake is free play.
  A.notice=nil
+ clearAvailability()
  A.game=newLobby(stake)
  setPhase(A.game,'lobby')
  A.refresh()
@@ -113,18 +115,40 @@ local function nearbyName(unit)
   return fullname(unit)
  end
 end
+local function visitNearbyUnits(visit)
+ if InCombatLockdown and InCombatLockdown() then return end
+ if visit('target') or visit('mouseover') then return true end
+ for i=1,4 do if visit('party'..i) then return true end end
+ for i=1,40 do
+  if visit('raid'..i) or visit('nameplate'..i) then return true end
+ end
+end
 local function nearbyPlayers()
  local names={}
- local function add(unit)
+ visitNearbyUnits(function(unit)
   local name=nearbyName(unit)
   if name and #name<=100 then names[name]=true end
- end
- if InCombatLockdown and InCombatLockdown() then return names end
- add('target')
- add('mouseover')
- for i=1,4 do add('party'..i) end
- for i=1,40 do add('raid'..i); add('nameplate'..i) end
+ end)
  return names
+end
+function A.tradeWinner()
+ local g=A.game
+ if not g or g.phase~='done' or g.stake<=0 or not g.winner or not g.players[g.winner] or g.winner==me() then return end
+ if InCombatLockdown and InCombatLockdown() then return A.say(L('Handeln ist hier im Kampf nicht verfügbar.')) end
+ if not InitiateTrade then return A.say(L('Öffne den Handel mit dem Gewinner über das Spielmenü.')) end
+ local partner
+ visitNearbyUnits(function(unit)
+  if UnitIsPlayer(unit) and fullname(unit)==g.winner and CheckInteractDistance(unit,2) then
+   partner=unit
+   return true
+  end
+ end)
+ if not partner then return A.say(L('Nimm den Gewinner in Handelsreichweite ins Ziel.')) end
+ local guid=UnitGUID and UnitGUID(partner)
+ local ok,started=pcall(InitiateTrade,guid or partner)
+ if not ok and guid then ok,started=pcall(InitiateTrade,partner) end
+ if not ok or started==false then return A.say(L('Öffne den Handel mit dem Gewinner über das Spielmenü.')) end
+ A.say(string.format(L('Handel mit %s angefragt. Einsatz: %s.'),g.winner,A.money(g.stake)))
 end
 local function invitePlayer(n)
  local g=A.game
@@ -147,47 +171,72 @@ end
 local availableUntil=0
 local scan
 local replies={}
-function A.isAvailable()
- return availableUntil>time() and not A.game and not A.pending
+function A.availableSeconds()
+ if A.game or A.pending then return 0 end
+ return math.max(0,availableUntil-time())
+end
+function A.isAvailable() return A.availableSeconds()>0 end
+clearAvailability=function()
+ availableUntil=0
+ local now=time()
+ for name,reply in pairs(replies) do
+  if reply.expires>now then send(name,'UNAVAILABLE|'..reply.id) end
+ end
+ replies={}
 end
 function A.toggleAvailable()
  if A.game or A.pending then return end
- availableUntil=A.isAvailable() and 0 or time()+300
+ if A.isAvailable() then clearAvailability() else availableUntil=time()+300 end
  A.refresh()
 end
 function A.scanNearby()
  local now=time()
  if scan and scan.started+8>now then return end
+ if InCombatLockdown and InCombatLockdown() then return A.say(L('Spielersuche ist im Kampf nicht verfügbar.')) end
  scan={id=now..'-'..math.random(100000,999999),started=now,candidates=nearbyPlayers(),ready={}}
  for name in pairs(scan.candidates) do send(name,'FIND|'..scan.id) end
  A.refresh()
 end
 function A.nearbyResults()
  local names={}
- if scan and time()<scan.started+30 then
-  for name in pairs(scan.ready) do names[#names+1]=name end
+ if scan and next(scan.ready) and not (InCombatLockdown and InCombatLockdown()) then
+  local near=nearbyPlayers()
+  local now=time()
+  for name,expires in pairs(scan.ready) do
+   if expires>now and near[name] then names[#names+1]=name end
+  end
  end
  table.sort(names)
  return names,scan and time()<scan.started+8
 end
 function A.inviteNearby(name)
  if not host() or A.game.phase~='lobby' then return end
- if not scan or time()>=scan.started+30 or not scan.ready[name] or not nearbyPlayers()[name] then
-  if scan then scan.ready[name]=nil end
-  return A.say(L('Spieler nicht mehr in Reichweite. Suche erneut.'))
+ if not scan or (scan.ready[name] or 0)<=time() or not nearbyPlayers()[name] then
+  return A.say(L('Spieler nicht mehr verfügbar. Suche erneut.'))
  end
  invitePlayer(name)
 end
-local function discovery(sender,op,id)
+local function discovery(sender,op,id,arg)
  local now=time()
  if op=='FIND' then
-  if not A.isAvailable() or (replies[sender] or 0)>now or not nearbyPlayers()[sender] then return end
-  for name,expires in pairs(replies) do if expires<=now then replies[name]=nil end end
-  replies[sender]=now+8
-  send(sender,'AVAILABLE|'..id)
- elseif scan and scan.id==id and now<scan.started+8 and scan.candidates[sender] and not scan.ready[sender] then
-  scan.ready[sender]=true
-  A.refresh()
+  local remaining=A.availableSeconds()
+  local reply=replies[sender]
+  if remaining<=0 or (reply and reply.at+8>now) or not nearbyPlayers()[sender] then return end
+  for name,entry in pairs(replies) do if entry.expires<=now then replies[name]=nil end end
+  replies[sender]={id=id,at=now,expires=now+math.min(remaining,30)}
+  send(sender,'AVAILABLE|'..id..'|'..remaining)
+ elseif scan and scan.id==id and scan.candidates[sender] then
+  if op=='UNAVAILABLE' then
+   scan.candidates[sender]=nil
+   scan.ready[sender]=nil
+   A.refresh()
+  elseif now<scan.started+8 and not scan.ready[sender] then
+   local remaining=30
+   if arg and arg~="" then remaining=tonumber(arg) end
+   if not remaining or remaining<=0 or remaining>300 or remaining~=math.floor(remaining) then return end
+   scan.ready[sender]=math.min(now+remaining,scan.started+30)
+   A.refresh()
+  end
  end
 end
 function A.recommendTarget()
@@ -240,6 +289,7 @@ function A.checkInvites()
 end
 function A.accept()
  local p=A.pending; if not p or A.game or time()>=p.expires then return end
+ clearAvailability()
  A.game={id=p.id,host=p.host,stake=p.stake,players={},invited={}}; A.pending=nil
  setPhase(A.game,'joining')
  send(p.host,'JOIN|'..p.id); A.refresh()
@@ -336,7 +386,7 @@ local function parseRoster(s,minPlayers) local t={}; for n in s:gmatch('[^,]+') 
 function A.receive(sender,msg)
  if type(msg)~='string' or #msg>255 then return end
  local op,id,arg,extra,fifth=strsplit('|',msg); if type(sender)~='string' or #sender>100 or not id or #id>40 or not id:match('^%d+%-%d+$') then return end
- if op=='FIND' or op=='AVAILABLE' then return discovery(sender,op,id) end
+ if op=='FIND' or op=='AVAILABLE' or op=='UNAVAILABLE' then return discovery(sender,op,id,arg) end
  local g=A.game
  if op=='ACK' then local p=A.inviteChecks[sender]; if (p and p.id==id) or A.whisperOffers[sender]==id then A.inviteChecks[sender]=nil; A.whisperOffers[sender]=nil; if A.dismissWhisper then A.dismissWhisper(sender,id) end; A.say(L('Addon-Antwort von ')..sender) end
  elseif op=='INV' then local stake=tonumber(arg); if stake and stake>=0 and stake<=10000099 and stake==math.floor(stake) then send(sender,'ACK|'..id); if (not g or (g.phase=='done' and g.host==sender)) and not A.pending then A.game=nil; A.pending={host=sender,id=id,stake=stake,expires=time()+60}; A.say(L('Einladung von ')..sender..': '..A.money(stake)); if A.frame then A.frame:Show() end end end

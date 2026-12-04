@@ -4,7 +4,7 @@
 
 Campfire Dice is a multiplayer dice addon for **2–10 players in WoW Forever** (Interface 16001). Start a round while the group is getting ready, play for a few silver between runs, or try a free round to see who has the best luck at the fire. The interface is available in English and German.
 
-**Current version:** 2.0.0-rc.17 · [CurseForge project](https://www.curseforge.com/wow/addons/campfiredice)
+**Current version:** 2.0.0-rc.19 · [CurseForge project](https://www.curseforge.com/wow/addons/campfiredice)
 
 ## Install and open
 
@@ -32,7 +32,7 @@ Open **Share addon** to copy the CurseForge link or whisper it to your selected 
 
 ## Compatibility and testing
 
-RC17 can play with RC13–RC16. Both players need RC17 for nearby discovery. See [TESTING.md](TESTING.md) for the automated checks and live WoW Forever test checklist. Round results are reported by participants and coordinated by the host. Use free play if you want to test without a stake.
+RC19 can play with RC13–RC18. Nearby discovery requires RC17 or later on both clients. See [TESTING.md](TESTING.md) for the automated checks and live WoW Forever test checklist. Round results are reported by participants and coordinated by the host. Use free play if you want to test without a stake.
 
 GPL-3.0-only. See [LICENSE](LICENSE).
 
@@ -126,3 +126,14 @@ Local win/loss statistics (starting with RC6), optional result sound, animated w
 
 - Added **Find players**, opt-in availability for five minutes and direct invitations from search results.
 - Nearby discovery uses private addon messages and expires search results after 30 seconds. Regular lobby invitations still work with RC13–RC16.
+
+## RC18
+
+- The nearby finder shows how long your availability remains active and hides players who move out of interaction range.
+- RC18 players disappear from RC18 search results when they turn availability off or accept a round. A search result cannot outlive the sender's remaining availability.
+- RC17 clients can still be found and invited. Their results expire on the regular 30-second search timer.
+
+## RC19
+
+- The result lists the round's participants with the winner first, plus picks, rolls and distances.
+- Players who owe a stake can click **Trade with winner**. The addon checks the winner's full character name and trade range, then requests a regular in-game trade. Enter the stake and confirm it manually.

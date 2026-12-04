@@ -37,7 +37,7 @@ track:SetPoint('TOPLEFT',12,-52); track:SetSize(240,4); solid(track,.25,.19,.14,
 local fill=countPanel:CreateTexture(nil,'ARTWORK')
 fill:SetPoint('TOPLEFT',12,-52); fill:SetHeight(4); solid(fill,.54,.75,.40,1)
 local roster=surface(f,16,-230,536,205,.08,.065,.05)
-text(roster,12,-9,370,'GameFontNormalSmall',L('SPIELER AM LAGERFEUER'))
+local rosterHeading=text(roster,12,-9,370,'GameFontNormalSmall',L('SPIELER AM LAGERFEUER'))
 local timer=text(roster,377,-9,146,'GameFontHighlightSmall')
 timer:SetJustifyH('RIGHT')
 local rows={}
@@ -98,7 +98,8 @@ button('cancel',L('Runde verlassen'),f,16,-597,264,function() local g=A.game
  else A.cancel() end end)
 button('history',L('Spielverlauf'),f,424,-597,128,function() local h=(CampfireDiceDB or {}).history or {}; if #h==0 then A.say(L('Noch keine abgeschlossenen Runden.')) end; for i,v in ipairs(h) do if i>10 then break end; A.say(v.winner..' – '..A.money(v.pot)) end end)
 StaticPopupDialogs['CAMPFIREDICE_LEAVE']={text='%s',button1=L('Verlassen'),button2=L('Bleiben'),timeout=0,whileDead=true,hideOnEscape=true,OnAccept=A.cancel}
-button('rematch',L('Revanche mit derselben Gruppe'),action,12,-109,512,A.rematch,true)
+local rematch=button('rematch',L('Revanche mit derselben Gruppe'),action,12,-109,512,A.rematch,true)
+local trade=button('trade',L('Mit Gewinner handeln'),action,12,-109,512,function() A.tradeWinner() end,true)
 local share=surface(f,32,-231,504,188,.17,.11,.07)
 share:SetFrameLevel(f:GetFrameLevel()+15)
 text(share,14,-12,476,'GameFontNormalLarge',L('Campfire Dice teilen'))
@@ -138,6 +139,7 @@ local finder=surface(f,32,-231,504,274,.17,.11,.07)
 finder:SetFrameLevel(f:GetFrameLevel()+16)
 text(finder,14,-10,360,'GameFontNormalLarge',L('Spieler in der Nähe'))
 local finderStatus=text(finder,14,-42,476,'GameFontHighlightSmall')
+local finderHint=text(finder,14,-58,476,'GameFontHighlightSmall')
 local finderRows={}
 local page=1
 local function paintFinder()
@@ -148,6 +150,14 @@ local function paintFinder()
   or searching and L('Suche läuft …') or L('Keine spielbereiten Spieler gefunden.'))
  local canInvite=A.game and A.game.host==A.me() and A.game.phase=='lobby'
  local availability=buttons.findAvailable
+ local remaining=A.availableSeconds()
+ if remaining>0 then
+  finderHint:SetText(string.format(L('Noch %d:%02d spielbereit'),math.floor(remaining/60),remaining%60))
+ elseif canInvite then
+  finderHint:SetText(L('Wähle einen Spieler aus, um ihn einzuladen.'))
+ else
+  finderHint:SetText(L('Erstelle eine Lobby, um Spieler einzuladen.'))
+ end
  availability.label:SetText(A.isAvailable() and L('Spielbereit · Ausblenden') or L('5 Min. spielbereit melden'))
  if A.game or A.pending then availability:Disable() else availability:Enable() end
  if searching then buttons.findScan:Disable() else buttons.findScan:Enable() end
@@ -162,7 +172,6 @@ local function paintFinder()
   else row.button:Hide() end
  end
 end
-text(finder,14,-58,476,'GameFontHighlightSmall',L('Erstelle eine Lobby, um Spieler einzuladen.'))
 for i=1,5 do
  local y=-78-(i-1)*26
  local row={label=text(finder,14,y-6,304,'GameFontHighlightSmall')}
@@ -281,9 +290,18 @@ function A.render()
  for key,b in pairs(buttons) do if key~='shareSend' and key~='shareClose' and not key:match('^find') and not key:match('^nearbyRow') then b:Hide(); b:Enable() end end; for _,r in ipairs(rows) do r.p:Hide(); r.withdraw:Hide(); r.withdraw.invitedName=nil end; gold:Hide(); silver:Hide(); number:Hide(); gl:Hide(); sl:Hide(); result:SetText(''); buttons.history:Show(); buttons.share:Show(); buttons.smaller:Show(); buttons.nearby:Show(); if finder:IsShown() then paintFinder() end; buttons.larger:Show(); hint:SetText(''); pot:SetText('—'); potLabel:SetText(L('GESAMTER POT')); setProgress(L('TEILNEHMER'),0,A.maxPlayers,'—'); updateTimers()
  notice:SetText(A.notice or ''); local g,p=A.game,A.pending; local phase=g and g.phase or 'lobby'; if not g or g.id~=lastId or phase~=lastPhase or g.rolled~=lastRolled then animated=false; animationTime=0; tick=0 end; lastPhase=phase; lastRolled=g and g.rolled; local idx=({pick=2,roll=3,tie=3,finishing=4,done=4})[phase] or 1
  for i,v in ipairs(steps) do solid(v.bg,i==idx and .36 or .10,i==idx and .20 or .08,i==idx and .08 or .06,1); v.t:SetTextColor(i<=idx and 1 or .55,i<=idx and .82 or .53,i<=idx and .49 or .50) end
+ rosterHeading:SetText(L('SPIELER AM LAGERFEUER'))
  if not g then lastId=nil; if p then potLabel:SetText(L('EINSATZ PRO SPIELER')); pot:SetText(p.stake==0 and L('Kostenlos') or A.money(p.stake)) end; status:SetText(p and L('Einladung erhalten') or L('Bereit für eine neue Runde')); headline:SetText(p and (L('Einladung von ')..short(p.host)) or L('Erstelle deine Runde')); hint:SetText(p and (L('Einsatz pro Spieler: ')..A.money(p.stake)..L(' • Auszahlung manuell')) or L('Wähle einen Einsatz oder spiele kostenlos.')); if p then buttons.accept:Show(); buttons.decline:Show() else gold:Show(); silver:Show(); gl:Show(); sl:Show(); buttons.free:Show(); buttons.create:Show() end; return end
  if lastId~=g.id then number:SetText(''); lastId=g.id end
- local names={}; for n in pairs(g.players) do names[#names+1]=n end; table.sort(names,function(a,b) if a==b then return false elseif a==g.host then return true elseif b==g.host then return false else return a<b end end)
+ local names={}
+ for name in pairs(g.players) do names[#names+1]=name end
+ local first=phase=='done' and g.winner or g.host
+ table.sort(names,function(a,b)
+  if a==first then return b~=first end
+  if b==first then return false end
+  return a<b
+ end)
+ if phase=='done' then rosterHeading:SetText(string.format(L('TEILNEHMER DIESER RUNDE · %d'),#names)) end
  setProgress(L('TEILNEHMER'),#names,A.maxPlayers,#names..' / '..A.maxPlayers); pot:SetText(g.stake==0 and L('Kostenlos') or A.money(g.stake*#names)); buttons.cancel:Show(); buttons.cancel.label:SetText(phase=='done' and L('Runde schließen') or L('Runde verlassen'))
  local completed,eligible=0,0
  for i,n in ipairs(names) do
@@ -371,7 +389,20 @@ function A.render()
   progressLabel:SetText(L('GEWINNER'))
   fill:Hide()
   if shownWinner~=g.id then shownWinner=g.id; sound('ReadyCheck') end
-  if g.host==A.me() then buttons.rematch:Show() end
+  local trading=not won and g.stake>0
+  local isHost=g.host==A.me()
+  local split=trading and isHost
+  rematch:ClearAllPoints()
+  rematch:SetPoint('TOPLEFT',split and 274 or 12,-109)
+  rematch:SetWidth(split and 250 or 512)
+  rematch.label:SetWidth(split and 244 or 506)
+  rematch.label:SetText(split and L('Revanche') or L('Revanche mit derselben Gruppe'))
+  if isHost then rematch:Show() end
+  if trading then
+   trade:SetWidth(split and 250 or 512)
+   trade.label:SetWidth(split and 244 or 506)
+   trade:Show()
+  end
   headline:SetText(won and L('Du hast gewonnen!') or L('Wir haben einen Gewinner!'))
   result:SetText(g.stake>0 and A.money(won and g.payout or g.stake) or short(g.winner))
   if g.stake==0 then

@@ -109,10 +109,11 @@ A.game.players['Host-Realm'].choice=40
 A.game.players['Host-Realm'].roll=42
 A.render()
 assert(visible(A.frame,'Deine offene Zahlung an Host beträgt 2 G 75 S.\nZahle per Handel.'))
+assert(visible(A.frame,'Mit Gewinner handeln') and visible(A.frame,'TEILNEHMER DIESER RUNDE · 3'))
 own='Host-Realm'
 A.render()
 assert(visible(A.frame,'Du erhältst 5 G 50 S von den Mitspielern.\nJeder zahlt dir 2 G 75 S per Handel.'))
-assert(visible(A.frame,'Revanche mit derselben Gruppe'))
+assert(visible(A.frame,'Revanche mit derselben Gruppe') and not visible(A.frame,'Mit Gewinner handeln'))
 assert(visible(A.frame,'5 G 50 S') and visible(A.frame,'Zahl 40 · Wurf 42'))
 assert(not visible(A.frame,'Noch 0:14'))
 print('PASS lobby and round UI')
