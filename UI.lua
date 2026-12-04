@@ -134,6 +134,65 @@ StaticPopupDialogs['CAMPFIREDICE_SHARE']={
  timeout=0,whileDead=true,hideOnEscape=true,
  OnAccept=function(_,target) A.recommendPlayer(target) end,
 }
+local finder=surface(f,32,-231,504,274,.17,.11,.07)
+finder:SetFrameLevel(f:GetFrameLevel()+16)
+text(finder,14,-10,360,'GameFontNormalLarge',L('Spieler in der Nähe'))
+local finderStatus=text(finder,14,-42,476,'GameFontHighlightSmall')
+local finderRows={}
+local page=1
+local function paintFinder()
+ local names,searching=A.nearbyResults()
+ local lastPage=math.max(1,math.ceil(#names/5))
+ page=math.min(page,lastPage)
+ finderStatus:SetText(#names>0 and string.format(L('%d spielbereit · Seite %d/%d'),#names,page,lastPage)
+  or searching and L('Suche läuft …') or L('Keine spielbereiten Spieler gefunden.'))
+ local canInvite=A.game and A.game.host==A.me() and A.game.phase=='lobby'
+ local availability=buttons.findAvailable
+ availability.label:SetText(A.isAvailable() and L('Spielbereit · Ausblenden') or L('5 Min. spielbereit melden'))
+ if A.game or A.pending then availability:Disable() else availability:Enable() end
+ if searching then buttons.findScan:Disable() else buttons.findScan:Enable() end
+ if page>1 then buttons.findPrev:Enable() else buttons.findPrev:Disable() end
+ if page<lastPage then buttons.findNext:Enable() else buttons.findNext:Disable() end
+ for i,row in ipairs(finderRows) do
+  row.player=names[(page-1)*5+i]
+  row.label:SetText(row.player or '')
+  if row.player then
+   row.button:Show()
+   if canInvite then row.button:Enable() else row.button:Disable() end
+  else row.button:Hide() end
+ end
+end
+text(finder,14,-58,476,'GameFontHighlightSmall',L('Erstelle eine Lobby, um Spieler einzuladen.'))
+for i=1,5 do
+ local y=-78-(i-1)*26
+ local row={label=text(finder,14,y-6,304,'GameFontHighlightSmall')}
+ row.button=button('nearbyRow'..i,L('Einladen'),finder,332,y,157,function()
+  if row.player then A.inviteNearby(row.player) end
+ end)
+ row.button:SetHeight(24)
+ finderRows[i]=row
+end
+button('findPrev','‹',finder,14,-210,34,function() page=page-1; paintFinder() end)
+button('findNext','›',finder,54,-210,34,function() page=page+1; paintFinder() end)
+button('findScan',L('Suchen'),finder,98,-210,98,function() page=1; A.scanNearby() end)
+button('findAvailable',L('5 Min. spielbereit melden'),finder,202,-210,202,A.toggleAvailable)
+button('findClose',L('Schließen'),finder,410,-210,79,function() finder:Hide() end)
+finder:Hide()
+button('nearby',L('Spieler finden'),header,308,-48,107,function()
+ if finder:IsShown() then finder:Hide(); return end
+ share:Hide()
+ page=1
+ finder:Show()
+ A.scanNearby()
+ paintFinder()
+end)
+f:SetScript('OnHide',function() share:Hide(); finder:Hide() end)
+share:SetScript('OnShow',function() finder:Hide() end)
+local finderElapsed=0
+finder:SetScript('OnUpdate',function(_,dt)
+ finderElapsed=finderElapsed+dt
+ if finderElapsed>=1 then finderElapsed=0; paintFinder() end
+end)
 local result=center(text(action,12,-71,512,'GameFontNormalHuge')); result:SetTextColor(1,.82,.38)
 local lastId, lastPhase, lastRolled
 local restored=false
@@ -219,7 +278,7 @@ timerFrame:SetScript('OnUpdate',function(_,dt)
 end)
 function A.render()
  local db=CampfireDiceDB or {}; if not restored and CampfireDiceDB then restored=true; f:SetScale(type(db.scale)=='number' and math.max(.65,math.min(1.25,db.scale)) or 1); local p=db.position; if type(p)=='table' and type(p.x)=='number' and type(p.y)=='number' then f:ClearAllPoints(); f:SetPoint('CENTER',UIParent,'CENTER',0,0); if p.point and p.relative then pcall(function() f:ClearAllPoints(); f:SetPoint(p.point,UIParent,p.relative,p.x,p.y) end) end end end; local st=db.stats or {}; soundEnabled=db.sound==true; audio:SetChecked(soundEnabled); statsText:SetText(string.format(L('Siege %d   |   Niederlagen %d   |   Serie %d   |   Rekord %d'),st.wins or 0,(st.games or 0)-(st.wins or 0),st.streak or 0,st.best or 0))
- for key,b in pairs(buttons) do if key~='shareSend' and key~='shareClose' then b:Hide(); b:Enable() end end; for _,r in ipairs(rows) do r.p:Hide(); r.withdraw:Hide(); r.withdraw.invitedName=nil end; gold:Hide(); silver:Hide(); number:Hide(); gl:Hide(); sl:Hide(); result:SetText(''); buttons.history:Show(); buttons.share:Show(); buttons.smaller:Show(); buttons.larger:Show(); hint:SetText(''); pot:SetText('—'); potLabel:SetText(L('GESAMTER POT')); setProgress(L('TEILNEHMER'),0,A.maxPlayers,'—'); updateTimers()
+ for key,b in pairs(buttons) do if key~='shareSend' and key~='shareClose' and not key:match('^find') and not key:match('^nearbyRow') then b:Hide(); b:Enable() end end; for _,r in ipairs(rows) do r.p:Hide(); r.withdraw:Hide(); r.withdraw.invitedName=nil end; gold:Hide(); silver:Hide(); number:Hide(); gl:Hide(); sl:Hide(); result:SetText(''); buttons.history:Show(); buttons.share:Show(); buttons.smaller:Show(); buttons.nearby:Show(); if finder:IsShown() then paintFinder() end; buttons.larger:Show(); hint:SetText(''); pot:SetText('—'); potLabel:SetText(L('GESAMTER POT')); setProgress(L('TEILNEHMER'),0,A.maxPlayers,'—'); updateTimers()
  notice:SetText(A.notice or ''); local g,p=A.game,A.pending; local phase=g and g.phase or 'lobby'; if not g or g.id~=lastId or phase~=lastPhase or g.rolled~=lastRolled then animated=false; animationTime=0; tick=0 end; lastPhase=phase; lastRolled=g and g.rolled; local idx=({pick=2,roll=3,tie=3,finishing=4,done=4})[phase] or 1
  for i,v in ipairs(steps) do solid(v.bg,i==idx and .36 or .10,i==idx and .20 or .08,i==idx and .08 or .06,1); v.t:SetTextColor(i<=idx and 1 or .55,i<=idx and .82 or .53,i<=idx and .49 or .50) end
  if not g then lastId=nil; if p then potLabel:SetText(L('EINSATZ PRO SPIELER')); pot:SetText(p.stake==0 and L('Kostenlos') or A.money(p.stake)) end; status:SetText(p and L('Einladung erhalten') or L('Bereit für eine neue Runde')); headline:SetText(p and (L('Einladung von ')..short(p.host)) or L('Erstelle deine Runde')); hint:SetText(p and (L('Einsatz pro Spieler: ')..A.money(p.stake)..L(' • Auszahlung manuell')) or L('Wähle einen Einsatz oder spiele kostenlos.')); if p then buttons.accept:Show(); buttons.decline:Show() else gold:Show(); silver:Show(); gl:Show(); sl:Show(); buttons.free:Show(); buttons.create:Show() end; return end

@@ -4,7 +4,7 @@
 
 Campfire Dice is a multiplayer dice addon for **2–10 players in WoW Forever** (Interface 16001). Start a round while the group is getting ready, play for a few silver between runs, or try a free round to see who has the best luck at the fire. The interface is available in English and German.
 
-**Current version:** 2.0.0-rc.16 · [CurseForge project](https://www.curseforge.com/wow/addons/campfiredice)
+**Current version:** 2.0.0-rc.17 · [CurseForge project](https://www.curseforge.com/wow/addons/campfiredice)
 
 ## Install and open
 
@@ -22,13 +22,17 @@ Campfire Dice is a multiplayer dice addon for **2–10 players in WoW Forever** 
 
 You pick **42** and roll **45**, so your roll is three away. Your friend picks **80** and rolls **76**, four away. **You win the round**, and the host can start a rematch with the same stake.
 
+## Find available players
+
+Open **Find players** and choose **Available for 5 min** to appear in other players' searches while you're outside a round. Use **Scan** to see opted-in players within interaction range that the game client exposes through targets, mouseover, group units or nameplates. If someone does not appear, target or hover over them and try again. Create a lobby to invite players from the results.
+
 ## Share the addon
 
 Open **Share addon** to copy the CurseForge link or whisper it to your selected player after confirming. If a game invitation gets no addon response, you can send the download link and the round's stake in a confirmed whisper. Invite the player again after they install the addon. Both whisper paths use a five-minute cooldown per recipient.
 
 ## Compatibility and testing
 
-RC16 can play with RC13, RC14 and RC15. See [TESTING.md](TESTING.md) for the automated checks and live WoW Forever test checklist. Round results are reported by participants and coordinated by the host. Use free play if you want to test without a stake.
+RC17 can play with RC13–RC16. Both players need RC17 for nearby discovery. See [TESTING.md](TESTING.md) for the automated checks and live WoW Forever test checklist. Round results are reported by participants and coordinated by the host. Use free play if you want to test without a stake.
 
 GPL-3.0-only. See [LICENSE](LICENSE).
 
@@ -117,3 +121,8 @@ Local win/loss statistics (starting with RC6), optional result sound, animated w
 - Open **Share addon** to copy the CurseForge link or whisper it to your selected player after confirming. This works from the main screen and from a round.
 - If a game invitation receives no addon response, the host can send the same download instructions with the stake included. Once the other player installs the addon, invite them again.
 - Both whisper paths use a five-minute per-player cooldown. RC16 uses the RC13–RC15 multiplayer protocol.
+
+## RC17
+
+- Added **Find players**, opt-in availability for five minutes and direct invitations from search results.
+- Nearby discovery uses private addon messages and expires search results after 30 seconds. Regular lobby invitations still work with RC13–RC16.

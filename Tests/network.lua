@@ -110,3 +110,40 @@ check(h.game.phase=='pick' and g.game.phase=='pick' and late.game.phase=='pick')
 late.cancel(); flush()
 check(h.notice==g.notice and g.notice=='Late-Realm hat die Runde verlassen. Keine Auszahlung.')
 print('PASS synchronized progress, withdrawal, timeout, payout and three-player rematch')
+
+-- Discovery only returns an opted-in, nearby player, and uses the existing invite flow.
+target='Guest'
+henv.UnitFullName=function(unit)
+ if unit=='player' then return 'Host','Realm' end
+ if unit=='nameplate1' then return 'Guest','Realm' end
+end
+genv.UnitFullName=function(unit)
+ if unit=='player' then return 'Guest','Realm' end
+ if unit=='target' then return 'Host','Realm' end
+end
+h.scanNearby(); flush()
+check(#h.nearbyResults()==0)
+g.toggleAvailable()
+check(g.isAvailable())
+clock=clock+8
+h.create(2,75)
+h.scanNearby()
+local probe=queue[1][3]
+h.receive('Late-Realm',probe:gsub('FIND','AVAILABLE'))
+flush()
+local nearby=h.nearbyResults()
+check(#nearby==1 and nearby[1]=='Guest-Realm')
+henv.CheckInteractDistance=function() return false end
+h.inviteNearby('Guest-Realm'); flush()
+check(not g.pending)
+henv.CheckInteractDistance=function() return true end
+clock=clock+8
+h.scanNearby(); flush()
+h.inviteNearby('Guest-Realm'); flush()
+check(g.pending and g.pending.stake==275 and not g.isAvailable())
+g.accept(); flush()
+check(h.game.players['Guest-Realm'] and g.game.phase=='lobby')
+h.cancel(); flush()
+clock=clock+301
+check(not g.isAvailable() and #h.nearbyResults()==0)
+print('PASS opt-in nearby search, expiry, range recheck and invitation')

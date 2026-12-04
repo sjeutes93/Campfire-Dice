@@ -59,3 +59,7 @@ Automated UI checks cover progress by phase, invitation and round countdowns, an
 ## RC16
 
 The invitation suite verifies targeted recommendations without an open lobby, recipient validation, the shared cooldown, and the existing invitation fallback. In WoW Forever, copy the link, then confirm a whisper to a selected player. Verify that a player who already has Campfire Dice can join via a normal lobby invitation.
+
+## RC17
+
+The network test covers opt-in discovery, rejection of unsolicited responses, expiry, an invite range recheck and the existing lobby join flow. Verify supported unit tokens and whisper delivery in a live WoW Forever session with two RC17 clients before relying on nearby discovery.
